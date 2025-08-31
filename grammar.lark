@@ -1,0 +1,23 @@
+start: stmt*
+
+stmt: var_def
+    | expr
+
+var_def: "$" CNAME "=" expr
+
+?expr: expr "+" term   -> add
+     | expr "-" term   -> sub
+     | term
+
+?term: term "*" factor -> mul
+     | term "/" factor -> div
+     | factor
+
+?factor: NUMBER        -> number
+       | "$" CNAME     -> var
+       | "(" expr ")"
+
+%import common.CNAME
+%import common.NUMBER
+%import common.WS
+%ignore WS
