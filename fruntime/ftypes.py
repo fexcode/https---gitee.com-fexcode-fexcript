@@ -1,7 +1,22 @@
-from .ferrors import FTypError
+from .ferrors import FTypeError
 
 
-class FType:
+# 元类, 记录继承信息
+class FTypeMeta(type):
+    registry: dict[str, type] = {}  # {tname: class}
+
+    def __new__(mcls, name, bases, ns, **kw):
+        cls = super().__new__(mcls, name, bases, ns, **kw)
+
+        # 只处理继承自 FType 的类（不含 FType 自己）
+        if any(issubclass(b, FType) and b is not FType for b in bases):
+            tname = getattr(cls, "tname", None)
+            if isinstance(tname, str) and tname:  # 必须是非空字符串
+                mcls.registry[tname] = cls
+        return cls
+
+
+class FType(metaclass=FTypeMeta):
     def __init__(self, tname, value=None):
         self.tname = tname
         self.value = value
@@ -27,7 +42,7 @@ class FNumber(FType):
             except ValueError:
                 pass
 
-        assert isinstance(value, (int, float)), FTypError("值必须为数字")
+        assert isinstance(value, (int, float)), FTypeError("值必须为数字")
         self.value = value
 
         super().__init__("number", self.value)
