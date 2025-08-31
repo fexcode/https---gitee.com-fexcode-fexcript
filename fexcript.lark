@@ -5,13 +5,20 @@ stmt: var_def
 
 var_def: "$" CNAME "=" expr
 
+// 加减层
 ?expr: expr "+" term   -> add
      | expr "-" term   -> sub
      | term
 
+// 乘除模层
 ?term: term "*" factor -> mul
      | term "/" factor -> div
-     | factor
+     | term "mod" factor -> mod      // ← 新增取模
+     | power
+
+// 幂层（右结合）
+?power: factor "^" power -> pow      // ← 新增幂运算
+       | factor
 
 ?factor: NUMBER        -> number
        | "$" CNAME     -> var

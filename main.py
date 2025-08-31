@@ -1,8 +1,11 @@
 import lark
 from lark.visitors import Interpreter
+from lark import Tree
 from fruntime.ftypes import FNumber
 
-with open("grammar.lark", encoding="utf-8") as f:
+
+# 加载文法文件
+with open("fexcript.lark", encoding="utf-8") as f:
     grammar = f.read()
 
 parser = lark.Lark(grammar, parser="lalr")
@@ -13,14 +16,45 @@ class FexInterpreter(Interpreter):
         super().__init__()
         self.vars = {}
 
-    def number(self, tree: lark.Tree):
+    def number(self, tree: Tree):
         value = tree.children[0]
-        print("NUMBER:", value)
+        return FNumber(value)
 
-        if isinstance(value, str):
-            return FNumber(value)
-        else:
-            raise NotImplementedError()
+    # -----------------基础运算-----------------
+    def add(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left + right
+
+    def sub(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left - right
+
+    def mul(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left * right
+
+    def div(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left / right
+
+    def floordiv(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left // right
+
+    def mod(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left % right
+
+    def pow(self, tree: Tree):
+        left = self.visit(tree.children[0])
+        right = self.visit(tree.children[1])
+        return left**right
 
 
 # ------------------------------------------------
